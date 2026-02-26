@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Board - Complete Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14; --surface: #0e1420; --surface2: #141c2e; --border: #1e2d4a;
+  --accent: #00d4ff; --accent2: #7c3aed; --accent3: #10b981; --accent4: #f59e0b; --accent5: #ef4444;
+  --text: #e2e8f0; --muted: #64748b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; line-height: 1.7; }
+body::before { content:''; position:fixed; inset:0; background-image: linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 40px 24px; position: relative; z-index: 1; }
+
+header { text-align: center; padding: 60px 0 48px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); border-radius: 100px; padding: 6px 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+h1 { font-size: clamp(32px, 6vw, 64px); font-weight: 800; background: linear-gradient(135deg, #00d4ff, #7c3aed, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; line-height: 1.1; }
+.subtitle { font-size: 18px; color: var(--muted); max-width: 550px; margin: 0 auto; }
+
+/* Section */
+.section { margin: 48px 0; }
+.section-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent4); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 8px; }
+.section-title { font-size: 26px; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+
+/* Phase step */
+.phase { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 16px; }
+.phase-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.phase-num { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.phase-title { font-size: 18px; font-weight: 700; }
+.phase-body { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.phase-body p { margin-bottom: 10px; }
+.phase-body strong { color: var(--text); }
+
+/* Code blocks */
+pre, code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+pre {
+  background: #060a10;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 12px 0;
+  position: relative;
+}
+.code-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; position: absolute; top: 10px; right: 14px; }
+.cmd { color: #00d4ff; }
+.comment { color: #64748b; }
+.string { color: #10b981; }
+.kw { color: #a78bfa; }
+
+/* Alert boxes */
+.alert { border-radius: 12px; padding: 16px 20px; margin: 16px 0; font-size: 14px; border: 1px solid; }
+.alert-info { background: rgba(0,212,255,0.08); border-color: rgba(0,212,255,0.3); color: #e2e8f0; }
+.alert-warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3); color: #fbbf24; }
+.alert-success { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); color: #10b981; }
+.alert-error { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+.alert-title { font-weight: 700; margin-bottom: 4px; }
+
+/* File tree */
+.file-tree { background: #060a10; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2; }
+.folder { color: var(--accent4); }
+.file { color: var(--muted); }
+.i1 { padding-left: 20px; }
+.i2 { padding-left: 40px; }
+.i3 { padding-left: 60px; }
+
+/* Gesture table */
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin: 16px 0; }
+th { padding: 10px 16px; text-align: left; font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface2); border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid rgba(30,45,74,0.5); color: var(--text2); }
+td:first-child { font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chip { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 12px; border-radius: 100px; border: 1px solid; }
+.chip-blue { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); color: var(--accent); }
+.chip-green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--accent3); }
+.chip-purple { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); color: #a78bfa; }
+.chip-amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--accent4); }
+
+/* Divider */
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+/* Footer */
+footer { text-align: center; padding: 60px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+footer strong { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="badge">📘 Complete Developer Guide</div>
+  <h1>AI Smart Board<br>Setup Instructions</h1>
+  <p class="subtitle">Step-by-step guide from new laptop to fully running smart classroom system</p>
+</header>
+
+<!-- FOLDER STRUCTURE -->
+<div class="section">
+  <div class="section-num">Overview</div>
+  <div class="section-title">📁 Complete Folder Structure</div>
+  <div class="file-tree">
+    <div class="folder">📁 smart-board/</div>
+    <div class="i1 folder">📁 frontend/ <span class="file">← React app</span></div>
+    <div class="i2 folder">📁 public/</div>
+    <div class="i3 file">📄 index.html <span class="comment">← MediaPipe CDN loaded here</span></div>
+    <div class="i2 folder">📁 src/</div>
+    <div class="i3 folder">📁 components/Canvas/ <span class="file">← Drawing components</span></div>
+    <div class="i3 folder">📁 components/Toolbar/ <span class="file">← Tool buttons</span></div>
+    <div class="i3 folder">📁 components/Gesture/ <span class="file">← Gesture UI</span></div>
+    <div class="i3 folder">📁 components/Auth/ <span class="file">← Login/Register forms</span></div>
+    <div class="i3 folder">📁 pages/</div>
+    <div class="i3 file">📄 App.js <span class="comment">← Routes</span></div>
+    <div class="i3 file">📄 index.js <span class="comment">← Entry point</span></div>
+    <div class="i3 folder">📁 utils/</div>
+    <div class="i3 file">📄 gestureEngine.js <span class="comment">← MediaPipe + 21 landmarks</span></div>
+    <div class="i3 file">📄 drawingEngine.js <span class="comment">← Canvas draw/erase/shapes</span></div>
+    <div class="i3 file">📄 voiceEngine.js <span class="comment">← Web Speech API</span></div>
+    <div class="i3 file">📄 recordingEngine.js <span class="comment">← MediaRecorder</span></div>
+    <div class="i3 file">📄 api.js <span class="comment">← All HTTP calls</span></div>
+    <div class="i2 file">📄 package.json</div>
+    <div class="i1 folder">📁 backend/ <span class="file">← Node.js server</span></div>
+    <div class="i2 folder">📁 routes/</div>
+    <div class="i3 file">📄 auth.js <span class="comment">← Register/Login/JWT</span></div>
+    <div class="i3 file">📄 lectures.js <span class="comment">← Class management</span></div>
+    <div class="i3 file">📄 upload.js <span class="comment">← Image/recording upload</span></div>
+    <div class="i2 folder">📁 config/</div>
+    <div class="i3 file">📄 database.js <span class="comment">← SQLite init + tables</span></div>
+    <div class="i2 folder">📁 middleware/</div>
+    <div class="i3 file">📄 auth.js <span class="comment">← JWT verify middleware</span></div>
+    <div class="i2 folder">📁 scripts/</div>
+    <div class="i3 file">📄 setupDB.js <span class="comment">← Run once to create DB</span></div>
+    <div class="i2 file">📄 server.js <span class="comment">← Main server + Socket.io</span></div>
+    <div class="i2 file">📄 .env <span class="comment">← Secret keys</span></div>
+    <div class="i2 file">📄 package.json</div>
+    <div class="i1 folder">📁 database/</div>
+    <div class="i2 file">📄 smart_board.sqlite <span class="comment">← Created automatically</span></div>
+    <div class="i1 folder">📁 assets/images/ <span class="file">← Uploaded board images</span></div>
+    <div class="i1 folder">📁 recordings/ <span class="file">← Saved MP4 lectures</span></div>
+    <div class="i1 file">📄 README.md</div>
+  </div>
+</div>
+
+<hr>
+
+<!-- PHASE 1: NODE.JS -->
+<div class="section">
+  <div class="section-num">Step 1 — Required Software</div>
+  <div class="section-title">🟢 Install Node.js</div>
+
+  <div class="phase" style="border-color: rgba(16,185,129,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(16,185,129,0.2);color:#10b981;">1</div>
+      <div class="phase-title">Download Node.js</div>
+    </div>
+    <div class="phase-body">
+      <p>Go to: <strong>https://nodejs.org</strong></p>
+      <p>Click the <strong>green LTS button</strong> (Long Term Support). Do NOT download Current version.</p>
+      <p>Run the installer. Keep ALL default settings. Click <strong>Next → Next → Install → Finish</strong>.</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(16,185,129,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(16,185,129,0.2);color:#10b981;">2</div>
+      <div class="phase-title">Verify Installation</div>
+    </div>
+    <div class="phase-body">
+      <p>Press <strong>Win + R</strong>, type <code>cmd</code>, press Enter. Then run:</p>
+      <pre><span class="cmd">node --version</span>   <span class="comment"># Should show: v20.x.x or higher</span>
+<span class="cmd">npm --version</span>    <span class="comment"># Should show: 10.x.x or higher</span></pre>
+      <div class="alert alert-success"><div class="alert-title">✅ Good output example:</div>v20.11.0<br>10.2.4</div>
+      <div class="alert alert-error"><div class="alert-title">❌ If you see 'not recognized':</div>Restart your computer and try again. Node didn't install correctly.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 2: PROJECT SETUP -->
+<div class="section">
+  <div class="section-num">Step 2 — Project Setup</div>
+  <div class="section-title">📂 Get the Project Files</div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">3</div>
+      <div class="phase-title">Extract / Place Files</div>
+    </div>
+    <div class="phase-body">
+      <p>Copy the <strong>smart-board</strong> folder to your Desktop:</p>
+      <pre><span class="comment"># Your folder should look like this:</span>
+C:\Users\YourName\Desktop\smart-board\
+  ├── frontend\
+  ├── backend\
+  ├── database\
+  ├── assets\
+  └── recordings\</pre>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">4</div>
+      <div class="phase-title">Install Backend Packages</div>
+    </div>
+    <div class="phase-body">
+      <p>Open Command Prompt. Navigate to the backend folder:</p>
+      <pre><span class="cmd">cd Desktop\smart-board\backend</span>
+<span class="cmd">npm install</span>
+<span class="comment"># Wait 1-2 minutes. You'll see many packages downloading.</span>
+<span class="comment"># Ignore any 'warning' messages. Only errors matter.</span></pre>
+      <div class="alert alert-info"><div class="alert-title">ℹ️ What installs:</div>Express (server), Socket.io (real-time), bcryptjs (passwords), JWT (auth), SQLite (database), Multer (file uploads), CORS, Helmet, Rate-limiter</div>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">5</div>
+      <div class="phase-title">Install Frontend Packages</div>
+    </div>
+    <div class="phase-body">
+      <p>Open a <strong>NEW</strong> Command Prompt window. Navigate to frontend:</p>
+      <pre><span class="cmd">cd Desktop\smart-board\frontend</span>
+<span class="cmd">npm install</span>
+<span class="comment"># Wait 3-5 minutes. React installs many packages.</span></pre>
+      <div class="alert alert-warn"><div class="alert-title">⚠️ Important:</div>Keep BOTH Command Prompt windows open. You need one for backend, one for frontend.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 3: DATABASE -->
+<div class="section">
+  <div class="section-num">Step 3 — Database</div>
+  <div class="section-title">🗄️ Setup SQLite Database</div>
+
+  <div class="phase" style="border-color: rgba(245,158,11,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(245,158,11,0.2);color:#f59e0b;">6</div>
+      <div class="phase-title">Create Database (Run Once)</div>
+    </div>
+    <div class="phase-body">
+      <p>In the <strong>backend</strong> Command Prompt:</p>
+      <pre><span class="cmd">node scripts/setupDB.js</span></pre>
+      <div class="alert alert-success"><div class="alert-title">✅ Expected output:</div>🔧 Setting up Smart Board database...<br>✅ Database initialized successfully!<br>📁 Location: ../database/smart_board.sqlite<br>You can now start the server with: npm start</div>
+      <p>This creates 5 tables: <strong>users, lectures, chat_messages, attendance, saved_boards</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 4: START SERVERS -->
+<div class="section">
+  <div class="section-num">Step 4 — Run the App</div>
+  <div class="section-title">🚀 Start Both Servers</div>
+
+  <div class="phase" style="border-color: rgba(124,58,237,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(124,58,237,0.2);color:#a78bfa;">7</div>
+      <div class="phase-title">Start Backend Server</div>
+    </div>
+    <div class="phase-body">
+      <p>In the <strong>backend</strong> Command Prompt:</p>
+      <pre><span class="cmd">npm start</span></pre>
+      <div class="alert alert-success"><div class="alert-title">✅ Expected output:</div>🚀 Smart Board Server running on http://localhost:5000<br>📡 Socket.io ready for real-time connections<br>🗄️ Database initialized<br><br>Press Ctrl+C to stop the server</div>
+      <div class="alert alert-warn"><div class="alert-title">⚠️ Keep this window open!</div>Never close this window while using the app.</div>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(124,58,237,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(124,58,237,0.2);color:#a78bfa;">8</div>
+      <div class="phase-title">Start Frontend App</div>
+    </div>
+    <div class="phase-body">
+      <p>In the <strong>frontend</strong> Command Prompt:</p>
+      <pre><span class="cmd">npm start</span></pre>
+      <div class="alert alert-success"><div class="alert-title">✅ Expected output:</div>Compiled successfully!<br>You can now view smart-board-frontend in the browser.<br>Local: http://localhost:3000</div>
+      <p>Browser will automatically open <strong>http://localhost:3000</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 5: USE THE APP -->
+<div class="section">
+  <div class="section-num">Step 5 — Use the App</div>
+  <div class="section-title">🎯 How to Use the Smart Board</div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">9</div>
+      <div class="phase-title">Register & Login</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Go to <strong>http://localhost:3000</strong></p>
+      <p>2. Click <strong>"Get Started Free"</strong></p>
+      <p>3. Enter your Name, Email, Password (min 6 chars)</p>
+      <p>4. Click <strong>Create Free Account</strong></p>
+      <p>5. You will be taken to the Dashboard automatically</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">10</div>
+      <div class="phase-title">Start a Class</div>
+    </div>
+    <div class="phase-body">
+      <p>1. From Dashboard, optionally type a lecture title</p>
+      <p>2. Click <strong>"▶️ Start Class Now"</strong></p>
+      <p>3. You get a <strong>Room ID</strong> (e.g., AB12CD)</p>
+      <p>4. Share this Room ID with students</p>
+      <p>5. The classroom board opens automatically</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color: rgba(0,212,255,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">11</div>
+      <div class="phase-title">Enable Camera & Gestures</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Click the 📷 button in the left toolbar</p>
+      <p>2. Browser asks for camera permission → Click <strong>Allow</strong></p>
+      <p>3. Camera loads. MediaPipe starts tracking your hand</p>
+      <p>4. Show your hand in front of camera</p>
+      <p>5. Use gestures to draw!</p>
+      <div class="alert alert-info"><div class="alert-title">💡 Tip:</div>Sit 1-2 feet from camera. Good lighting = better tracking. Move hand slowly at first.</div>
+    </div>
+  </div>
+</div>
+
+<!-- GESTURES -->
+<div class="section">
+  <div class="section-num">Reference</div>
+  <div class="section-title">✋ All Gesture Controls</div>
+
+  <table>
+    <thead><tr><th>Gesture</th><th>Hand Shape</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>☝️ Index Up Only</td><td>Index finger extended, others closed</td><td>✏️ Draw on canvas</td></tr>
+      <tr><td>✌️ Index + Middle Up</td><td>Two fingers extended like V</td><td>🖱️ Move cursor (no draw)</td></tr>
+      <tr><td>✊ Fist</td><td>All fingers closed</td><td>🗑️ Erase under finger</td></tr>
+      <tr><td>🖐️ Open Palm</td><td>All 5 fingers fully open</td><td>🧹 Clear entire board</td></tr>
+      <tr><td>🤏 Pinch</td><td>Thumb + Index close together</td><td>📏 Resize image</td></tr>
+      <tr><td>🤟 Three Fingers</td><td>Index + Middle + Ring up</td><td>🔒 Lock image</td></tr>
+      <tr><td>✊ Fist (hold 2s)</td><td>Closed fist held still</td><td>🗑️ Delete selected image</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- VOICE COMMANDS -->
+<div class="section">
+  <div class="section-num">Reference</div>
+  <div class="section-title">🎤 Voice Commands</div>
+  <p style="color:var(--muted);margin-bottom:16px;font-size:14px;">Click the 🎙️ button to enable. Uses Chrome's built-in speech recognition. No internet needed for voice.</p>
+
+  <table>
+    <thead><tr><th>Say This</th><th>What Happens</th></tr></thead>
+    <tbody>
+      <tr><td>"clear screen"</td><td>Clears the entire board</td></tr>
+      <tr><td>"save lecture"</td><td>Saves board snapshot to database</td></tr>
+      <tr><td>"change to red/blue/green"</td><td>Changes pen color</td></tr>
+      <tr><td>"start recording"</td><td>Begins recording canvas + mic</td></tr>
+      <tr><td>"stop recording"</td><td>Stops and downloads MP4</td></tr>
+      <tr><td>"undo"</td><td>Undo last drawing action</td></tr>
+      <tr><td>"redo"</td><td>Redo undone action</td></tr>
+      <tr><td>"take screenshot"</td><td>Downloads board as PNG</td></tr>
+      <tr><td>"export pdf"</td><td>Downloads board as PDF</td></tr>
+      <tr><td>"eraser mode"</td><td>Switches to eraser tool</td></tr>
+      <tr><td>"draw mode"</td><td>Switches back to pen</td></tr>
+      <tr><td>"increase size"</td><td>Makes pen bigger</td></tr>
+      <tr><td>"decrease size"</td><td>Makes pen smaller</td></tr>
+      <tr><td>"end class"</td><td>Ends the lecture session</td></tr>
+      <tr><td>"toggle grid"</td><td>Shows/hides grid</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- STUDENT SETUP -->
+<div class="section">
+  <div class="section-num">For Students</div>
+  <div class="section-title">🎓 Student Access</div>
+
+  <div class="phase" style="border-color: rgba(16,185,129,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(16,185,129,0.2);color:#10b981;">📡</div>
+      <div class="phase-title">Local Network (Same WiFi)</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Teacher finds their IP address:</p>
+      <pre><span class="comment"># Open cmd and type:</span>
+<span class="cmd">ipconfig</span>
+<span class="comment"># Look for: IPv4 Address . . . . 192.168.x.x</span></pre>
+      <p>2. Students open browser and go to:</p>
+      <pre><span class="string">http://192.168.x.x:3000/student</span>
+<span class="comment"># Replace with teacher's actual IP</span></pre>
+      <p>3. Student enters their name and the Room ID from teacher</p>
+      <p>4. Students see the live board, can chat and raise hand</p>
+    </div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS -->
+<div class="section">
+  <div class="section-num">Reference</div>
+  <div class="section-title">⌨️ Keyboard Shortcuts</div>
+  <table>
+    <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Ctrl + Z</td><td>Undo last action</td></tr>
+      <tr><td>Ctrl + Y</td><td>Redo action</td></tr>
+      <tr><td>Escape</td><td>Deselect image</td></tr>
+      <tr><td>Click 📷</td><td>Toggle camera on/off</td></tr>
+      <tr><td>Click ✋</td><td>Toggle gesture mode on/off</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- TROUBLESHOOTING -->
+<div class="section">
+  <div class="section-num">Help</div>
+  <div class="section-title">🔧 Common Problems & Fixes</div>
+
+  <div class="phase" style="border-color:rgba(239,68,68,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(239,68,68,0.2);color:#ef4444;">❌</div>
+      <div class="phase-title">Camera not working</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Click the lock icon 🔒 in browser address bar</p>
+      <p>2. Set Camera to <strong>Allow</strong></p>
+      <p>3. Refresh the page</p>
+      <p>4. If still not working, try <strong>Google Chrome</strong> (best browser for this)</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color:rgba(239,68,68,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(239,68,68,0.2);color:#ef4444;">❌</div>
+      <div class="phase-title">Backend won't start / port error</div>
+    </div>
+    <div class="phase-body">
+      <p>If you see "port 5000 already in use":</p>
+      <pre><span class="comment"># Find what's using port 5000:</span>
+<span class="cmd">netstat -ano | findstr :5000</span>
+<span class="comment"># Note the PID number at end, then kill it:</span>
+<span class="cmd">taskkill /PID [number] /F</span>
+<span class="comment"># Then start again: npm start</span></pre>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color:rgba(239,68,68,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(239,68,68,0.2);color:#ef4444;">❌</div>
+      <div class="phase-title">Voice not working</div>
+    </div>
+    <div class="phase-body">
+      <p>Voice recognition requires <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.</p>
+      <p>Firefox does NOT support Web Speech API.</p>
+      <p>Also check: Settings → Privacy → Microphone → Allow for localhost</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color:rgba(239,68,68,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(239,68,68,0.2);color:#ef4444;">❌</div>
+      <div class="phase-title">Hand gestures not detecting</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Ensure good lighting (face a window or lamp)</p>
+      <p>2. Sit 1-2 feet from camera — not too close, not too far</p>
+      <p>3. Use plain background (white wall is best)</p>
+      <p>4. Move hand slowly. MediaPipe needs a moment to initialize</p>
+      <p>5. Check internet first time — MediaPipe downloads models from CDN</p>
+    </div>
+  </div>
+
+  <div class="phase" style="border-color:rgba(239,68,68,0.3);">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(239,68,68,0.2);color:#ef4444;">❌</div>
+      <div class="phase-title">npm install fails</div>
+    </div>
+    <div class="phase-body">
+      <p>Try clearing npm cache:</p>
+      <pre><span class="cmd">npm cache clean --force</span>
+<span class="cmd">npm install</span></pre>
+      <p>If still failing, delete the node_modules folder and package-lock.json, then run npm install again.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADVANCED FEATURES -->
+<div class="section">
+  <div class="section-num">Advanced</div>
+  <div class="section-title">🧠 Advanced Features Guide</div>
+
+  <div class="chips">
+    <span class="chip chip-blue">✅ AI Shape Snap</span>
+    <span class="chip chip-green">✅ Auto Save (5 min)</span>
+    <span class="chip chip-purple">✅ Undo/Redo (50 steps)</span>
+    <span class="chip chip-amber">✅ PDF Export</span>
+    <span class="chip chip-blue">✅ Multi-student chat</span>
+    <span class="chip chip-green">✅ Raise hand alerts</span>
+    <span class="chip chip-purple">✅ Lecture recording</span>
+    <span class="chip chip-amber">✅ Image layers</span>
+    <span class="chip chip-blue">✅ Dark board theme</span>
+    <span class="chip chip-green">✅ Board grid toggle</span>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(0,212,255,0.2);color:#00d4ff;">🔲</div>
+      <div class="phase-title">AI Shape Snap - How to Enable</div>
+    </div>
+    <div class="phase-body">
+      <p>Click the <strong>"Snap: OFF"</strong> button in top bar to turn it ON.</p>
+      <p>Now draw a rough circle → it snaps to perfect circle.</p>
+      <p>Draw a rough square → it snaps to perfect rectangle.</p>
+      <p>Draw a line → it snaps to perfectly straight line.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(124,58,237,0.2);color:#a78bfa;">⏺</div>
+      <div class="phase-title">Recording a Lecture</div>
+    </div>
+    <div class="phase-body">
+      <p>1. Click ⏺️ button or say "start recording"</p>
+      <p>2. Browser asks for microphone permission → Allow</p>
+      <p>3. Red timer appears showing recording duration</p>
+      <p>4. Click ⏹️ or say "stop recording" to end</p>
+      <p>5. WebM file automatically downloads to your Downloads folder</p>
+    </div>
+  </div>
+</div>
+
+<!-- TECH EXPLANATION -->
+<div class="section">
+  <div class="section-num">For Viva / Presentation</div>
+  <div class="section-title">🎓 Technical Explanation Points</div>
+
+  <div class="phase">
+    <div class="phase-body">
+      <p><strong>MediaPipe Hands</strong> — Google's ML model that detects 21 3D landmarks on your hand in real-time, running entirely in the browser at 30fps via WebAssembly. No server processing needed.</p>
+      <br>
+      <p><strong>HTML5 Canvas + WebRTC</strong> — Canvas provides the 2D drawing surface. WebRTC provides camera access. We overlay a transparent canvas on top of the video feed for gesture cursor rendering.</p>
+      <br>
+      <p><strong>Socket.io</strong> — WebSocket-based real-time bidirectional communication. Teacher's drawing events are broadcast to all connected students in under 50ms latency on local network.</p>
+      <br>
+      <p><strong>JWT Authentication</strong> — JSON Web Tokens provide stateless auth. Passwords hashed with bcrypt (salt rounds: 12). Sessions expire after 7 days.</p>
+      <br>
+      <p><strong>MediaRecorder API</strong> — Browser-native recording API. We capture the canvas stream at 30fps, combine with microphone audio, and encode as WebM/VP9 with Opus audio.</p>
+      <br>
+      <p><strong>Web Speech API</strong> — Chrome's built-in speech recognition. Continuous listening mode with auto-restart. Pattern matched against 15+ command phrases in the voice engine.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div style="font-size:32px;margin-bottom:16px;">🎯</div>
+  <div style="font-size:20px;font-weight:800;background:linear-gradient(135deg,#00d4ff,#7c3aed,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;">AI Smart Virtual Teaching Board</div>
+  <p>Built with ❤️ using React · Node.js · MediaPipe · Socket.io · SQLite</p>
+  <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#1e2d4a;">100% FREE · 100% BROWSER-BASED · FINAL YEAR PROJECT</p>
+</footer>
+
+</div>
+</body>
+</html>
